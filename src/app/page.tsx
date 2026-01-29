@@ -1,65 +1,93 @@
-import Image from "next/image";
+"use client";
+
+import Link from "next/link";
+import { Card, BadgePill, ProgressBar } from "@/components/ui";
+import { useAppState } from "@/context/AppStateContext";
 
 export default function Home() {
+  const {
+    state: { profileCompleteness, savedProjectIds, appliedProjectIds, portfolio },
+  } = useAppState();
+
+  const hasStarted = profileCompleteness > 0;
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="space-y-8">
+      <section className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+        <div className="space-y-6">
+          <BadgePill tone="info">Student prototype · Work-integrated learning</BadgePill>
+          <h1 className="text-balance text-3xl font-semibold tracking-tight text-zinc-50 sm:text-4xl lg:text-5xl">
+            Your compass for{" "}
+            <span className="bg-gradient-to-r from-sky-400 via-indigo-400 to-violet-400 bg-clip-text text-transparent">
+              real-world projects
+            </span>
+            .
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="max-w-2xl text-balance text-sm leading-relaxed text-zinc-300 sm:text-base">
+            Riipen Compass helps you discover projects that match your skills, interests, and
+            availability—while quietly tracking your progress, portfolio, and career readiness
+            behind the scenes.
           </p>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/onboarding"
+              className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-sky-500 via-indigo-500 to-violet-500 px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-sky-500/25 transition hover:brightness-110"
+            >
+              {hasStarted ? "Update your profile" : "Start your profile"}
+            </Link>
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center justify-center rounded-full border border-zinc-700/80 bg-zinc-900/40 px-4 py-2.5 text-sm font-medium text-zinc-100 shadow-sm transition hover:border-zinc-500 hover:bg-zinc-900"
+            >
+              View matches
+            </Link>
+          </div>
+          <div className="mt-4 max-w-md space-y-2 rounded-2xl border border-sky-500/20 bg-sky-950/30 p-4">
+            <div className="flex items-center justify-between text-xs font-medium text-sky-100">
+              <span>Profile completeness</span>
+              <span>{profileCompleteness}%</span>
+            </div>
+            <ProgressBar value={profileCompleteness} />
+            <p className="mt-1 text-[11px] text-sky-100/80">
+              The more context you share, the smarter your project recommendations and portfolio
+              suggestions become.
+            </p>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+        <Card className="relative overflow-hidden border-sky-900/40 bg-gradient-to-b from-slate-900/60 to-slate-950/90">
+          <div className="absolute inset-x-10 -top-24 h-48 rounded-full bg-sky-500/10 blur-3xl" />
+          <div className="relative space-y-4 p-5 sm:p-6">
+            <p className="text-xs font-medium uppercase tracking-[0.18em] text-sky-300">
+              Snapshot
+            </p>
+            <h2 className="text-sm font-semibold text-zinc-50">
+              Where you are on your WIL journey
+            </h2>
+            <div className="grid gap-3 text-xs text-zinc-200 sm:grid-cols-3">
+              <div className="rounded-xl border border-zinc-700/60 bg-zinc-900/60 p-3">
+                <p className="text-[11px] text-zinc-400">Saved projects</p>
+                <p className="mt-1 text-lg font-semibold">{savedProjectIds.length}</p>
+              </div>
+              <div className="rounded-xl border border-zinc-700/60 bg-zinc-900/60 p-3">
+                <p className="text-[11px] text-zinc-400">Applications</p>
+                <p className="mt-1 text-lg font-semibold">{appliedProjectIds.length}</p>
+              </div>
+              <div className="rounded-xl border border-zinc-700/60 bg-zinc-900/60 p-3">
+                <p className="text-[11px] text-zinc-400">Portfolio entries</p>
+                <p className="mt-1 text-lg font-semibold">{portfolio.length}</p>
+              </div>
+            </div>
+            <div className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-900/10 p-3 text-[11px] text-emerald-100">
+              <p className="font-medium">Suggested next step</p>
+              <p className="mt-1">
+                {hasStarted
+                  ? "Head to your Dashboard to see updated matches based on your profile."
+                  : "Complete the 2–3 step onboarding to unlock tailored project matches."}
+              </p>
+            </div>
+          </div>
+        </Card>
+      </section>
     </div>
   );
 }
