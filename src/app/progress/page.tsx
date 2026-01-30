@@ -2,71 +2,24 @@
 
 import { useMemo } from "react";
 import { useAppState } from "@/context/AppStateContext";
-import { Card, BadgePill, ProgressBar } from "@/components/ui";
-
-function computeCareerScore({
-  profileCompleteness,
-  savedCount,
-  appliedCount,
-  completedPortfolioCount,
-}: {
-  profileCompleteness: number;
-  savedCount: number;
-  appliedCount: number;
-  completedPortfolioCount: number;
-}): number {
-  const base = profileCompleteness * 0.6;
-  const savedScore = Math.min(savedCount * 5, 30);
-  const appliedScore = Math.min(appliedCount * 10, 40);
-  const portfolioScore = Math.min(completedPortfolioCount * 15, 45);
-
-  return Math.round(
-    Math.min(base + savedScore + appliedScore + portfolioScore, 100)
-  );
-}
+import { Card } from "@/components/ui";
+import { BadgeTile, LevelCard, RewardRow } from "@/components/leveling";
 
 export default function ProgressPage() {
   const {
-    state: { profileCompleteness, savedProjectIds, appliedProjectIds, portfolio, gamification },
+    state: {
+      profileCompleteness,
+      savedProjectIds,
+      appliedProjectIds,
+      portfolio,
+      gamification,
+      xp,
+    },
   } = useAppState();
 
   const completedPortfolioCount = portfolio.filter(
     (p) => p.status === "completed"
   ).length;
-
-  const careerScore = computeCareerScore({
-    profileCompleteness,
-    savedCount: savedProjectIds.length,
-    appliedCount: appliedProjectIds.length,
-    completedPortfolioCount,
-  });
-
-  const badges = [
-    {
-      id: "profile-started",
-      label: "Profile Started",
-      achieved: gamification.profileCompleted,
-      description: "Complete the onboarding wizard.",
-    },
-    {
-      id: "first-save",
-      label: "First Save",
-      achieved: gamification.firstSave,
-      description: "Save your first project.",
-    },
-    {
-      id: "first-application",
-      label: "First Application",
-      achieved: gamification.firstApplication,
-      description: "Mark a project as applied.",
-    },
-    {
-      id: "portfolio-builder",
-      label: "Portfolio Builder",
-      achieved: gamification.firstPortfolioCompleted,
-      description: "Complete at least one portfolio entry.",
-    },
-  ];
 
   const nextActions = useMemo(() => {
     const actions: string[] = [];
@@ -78,6 +31,118 @@ export default function ProgressPage() {
     return actions;
   }, [profileCompleteness, savedProjectIds.length, completedPortfolioCount]);
 
+  const rewards = [
+    {
+      level: 1,
+      title: "Getting Started",
+      description: "Set up your profile and explore the first set of matches.",
+    },
+    {
+      level: 2,
+      title: "Explorer",
+      description: "Actively save projects that match your interests.",
+    },
+    {
+      level: 3,
+      title: "Applicant",
+      description: "Start applying and tracking your WIL opportunities.",
+    },
+    {
+      level: 4,
+      title: "Storyteller",
+      description: "Translate your work into completed portfolio entries.",
+    },
+    {
+      level: 5,
+      title: "Momentum Builder",
+      description: "Sustain activity across multiple projects and terms.",
+    },
+  ];
+
+  const badges = [
+    {
+      id: "profile-started",
+      label: "Profile Spark",
+      description: "You have a clear starting point.",
+      unlocked: gamification.profileCompleted,
+      howToUnlock: "Complete the onboarding wizard.",
+      tier: "bronze" as const,
+    },
+    {
+      id: "first-save",
+      label: "Curious Explorer",
+      description: "You are collecting projects that resonate.",
+      unlocked: gamification.firstSave,
+      howToUnlock: "Save at least one project from the dashboard.",
+      tier: "bronze" as const,
+    },
+    {
+      id: "first-application",
+      label: "First Step Taken",
+      description: "You turned interest into action.",
+      unlocked: gamification.firstApplication,
+      howToUnlock: "Mark a project as applied.",
+      tier: "silver" as const,
+    },
+    {
+      id: "portfolio-builder",
+      label: "Story Crafter",
+      description: "You are turning work into narrative.",
+      unlocked: gamification.firstPortfolioCompleted,
+      howToUnlock: "Complete one portfolio entry.",
+      tier: "silver" as const,
+    },
+    {
+      id: "level-3",
+      label: "Momentum",
+      description: "You are consistently engaging with WIL.",
+      unlocked: xp.level >= 3,
+      howToUnlock: "Reach level 3 by earning XP.",
+      tier: "silver" as const,
+    },
+    {
+      id: "level-5",
+      label: "Rising Talent",
+      description: "You are building a meaningful track record.",
+      unlocked: xp.level >= 5,
+      howToUnlock:
+        "Reach level 5 by combining saves, applications and entries.",
+      tier: "gold" as const,
+    },
+    {
+      id: "saves-5",
+      label: "Signal Seeker",
+      description: "You have refined what a good project looks like.",
+      unlocked: savedProjectIds.length >= 5,
+      howToUnlock: "Save at least 5 projects.",
+      tier: "bronze" as const,
+    },
+    {
+      id: "applied-3",
+      label: "Active Applicant",
+      description: "You are putting yourself forward.",
+      unlocked: appliedProjectIds.length >= 3,
+      howToUnlock: "Apply to at least 3 projects.",
+      tier: "silver" as const,
+    },
+    {
+      id: "portfolio-3",
+      label: "Portfolio Architect",
+      description: "You are assembling a multi-project story.",
+      unlocked: completedPortfolioCount >= 3,
+      howToUnlock: "Complete at least 3 portfolio entries.",
+      tier: "gold" as const,
+    },
+    {
+      id: "xp-1000",
+      label: "Compass Champion",
+      description: "You have invested deeply in your journey.",
+      unlocked: xp.totalXp >= 1000,
+      howToUnlock: "Accumulate 1000 XP across activities.",
+      tier: "gold" as const,
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <div className="space-y-1.5">
@@ -85,54 +150,32 @@ export default function ProgressPage() {
           Progress
         </p>
         <h1 className="text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
-          Your progress & career score
+          Your level & progression
         </h1>
         <p className="max-w-2xl text-sm text-zinc-300">
-          Track how your actions in Riipen Compass translate into readiness for
-          internships, co-ops, and early career roles.
+          See how your actions in Riipen Compass translate into XP, levels,
+          and long-term career readiness.
         </p>
       </div>
 
+      <LevelCard level={xp.level} totalXp={xp.totalXp} />
+
       <div className="grid gap-5 lg:grid-cols-[minmax(0,2.1fr)_minmax(0,1.5fr)]">
         <section className="space-y-4">
-          <Card className="space-y-4 border-zinc-800 bg-zinc-950/60 p-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="text-xs font-semibold text-zinc-100">
-                  Career score
-                </p>
-                <p className="text-[11px] text-zinc-400">
-                  A simple signal that combines completeness, activity, and
-                  portfolio depth.
-                </p>
-              </div>
-              <BadgePill tone="info">
-                {careerScore} / 100
-              </BadgePill>
-            </div>
-            <div className="space-y-2">
-              <ProgressBar value={careerScore} />
-              <div className="grid gap-2 text-[11px] text-zinc-300 sm:grid-cols-3">
-                <div>
-                  <p className="text-zinc-400">Profile</p>
-                  <p className="font-medium text-zinc-100">
-                    {profileCompleteness}% complete
-                  </p>
-                </div>
-                <div>
-                  <p className="text-zinc-400">Activity</p>
-                  <p className="font-medium text-zinc-100">
-                    {savedProjectIds.length} saved · {appliedProjectIds.length}{" "}
-                    applied
-                  </p>
-                </div>
-                <div>
-                  <p className="text-zinc-400">Portfolio</p>
-                  <p className="font-medium text-zinc-100">
-                    {completedPortfolioCount} completed entries
-                  </p>
-                </div>
-              </div>
+          <Card className="space-y-3 border-zinc-800 bg-zinc-950/60 p-4">
+            <p className="text-xs font-semibold text-zinc-100">
+              Rewards by level
+            </p>
+            <div className="mt-1 space-y-2">
+              {rewards.map((reward) => (
+                <RewardRow
+                  key={reward.level}
+                  levelRequired={reward.level}
+                  title={reward.title}
+                  description={reward.description}
+                  unlocked={xp.level >= reward.level}
+                />
+              ))}
             </div>
           </Card>
 
@@ -156,37 +199,31 @@ export default function ProgressPage() {
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold text-zinc-100">Badges</p>
               <p className="text-[11px] text-zinc-400">
-                {badges.filter((b) => b.achieved).length} / {badges.length}{" "}
+                {badges.filter((b) => b.unlocked).length} / {badges.length}{" "}
                 unlocked
               </p>
             </div>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2">
               {badges.map((badge) => (
-                <div
+                <BadgeTile
                   key={badge.id}
-                  className={`space-y-1 rounded-xl border px-3 py-2 text-[11px] ${
-                    badge.achieved
-                      ? "border-emerald-500/70 bg-emerald-500/10 text-emerald-50"
-                      : "border-zinc-800 bg-zinc-950/40 text-zinc-300"
-                  }`}
-                >
-                  <p className="font-medium">{badge.label}</p>
-                  <p className="text-[10px] opacity-80">{badge.description}</p>
-                </div>
+                  tier={badge.tier}
+                  label={badge.label}
+                  description={badge.description}
+                  unlocked={badge.unlocked}
+                  howToUnlock={badge.howToUnlock}
+                />
               ))}
             </div>
           </Card>
+
           <Card className="space-y-2 border-zinc-800 bg-zinc-950/60 p-4 text-[11px] text-zinc-300">
-            <p className="font-medium text-zinc-100">
-              How to move your score
-            </p>
+            <p className="font-medium text-zinc-100">How XP is awarded</p>
             <ul className="mt-1 space-y-1.5">
-              <li>Finish onboarding to unlock core profile points.</li>
-              <li>Save and apply to projects that genuinely interest you.</li>
-              <li>
-                Turn applications into completed portfolio entries with strong
-                bullet points.
-              </li>
+              <li>+100 XP for completing onboarding.</li>
+              <li>+25 XP each time you save a project.</li>
+              <li>+75 XP when you mark a project as applied.</li>
+              <li>+150 XP when you complete a portfolio entry.</li>
             </ul>
           </Card>
         </aside>

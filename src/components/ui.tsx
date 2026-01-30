@@ -117,6 +117,7 @@ export function TopNav() {
     { href: "/dashboard", label: "Dashboard" },
     { href: "/portfolio", label: "Portfolio" },
     { href: "/progress", label: "Progress" },
+     { href: "/leaderboard", label: "Leaderboard" },
   ];
 
   return (

@@ -26,6 +26,30 @@ export type GamificationState = {
   firstPortfolioCompleted: boolean;
 };
 
+export type XpEventType =
+  | "onboarding_complete"
+  | "save_project"
+  | "apply_project"
+  | "complete_portfolio_entry";
+
+export type XpHistoryEntry = {
+  id: string;
+  type: XpEventType;
+  amount: number;
+  createdAt: string;
+  meta?: {
+    projectId?: string;
+    entryId?: string;
+  };
+};
+
+export type XpState = {
+  totalXp: number;
+  level: number;
+  xpToNextLevel: number;
+  history: XpHistoryEntry[];
+};
+
 export type AppState = {
   profile: StudentProfile | null;
   profileCompleteness: number;
@@ -33,6 +57,7 @@ export type AppState = {
   appliedProjectIds: string[];
   portfolio: PortfolioEntry[];
   gamification: GamificationState;
+  xp: XpState;
 };
 
 type AppStateContextValue = {
@@ -60,6 +85,12 @@ const defaultState: AppState = {
     firstApplication: false,
     firstPortfolioCompleted: false,
   },
+  xp: {
+    totalXp: 0,
+    level: 1,
+    xpToNextLevel: 250,
+    history: [],
+  },
 };
 
 const AppStateContext = createContext<AppStateContextValue | undefined>(
@@ -78,6 +109,48 @@ function calculateProfileCompleteness(profile: StudentProfile | null): number {
   if (profile.goals.length > 0) score++;
 
   return Math.round((score / sections) * 100);
+}
+
+function calculateLevelFromXp(totalXp: number): {
+  level: number;
+  xpToNextLevel: number;
+} {
+  const xpPerLevel = 250;
+  if (totalXp <= 0) {
+    return { level: 1, xpToNextLevel: xpPerLevel };
+  }
+  const level = Math.floor(totalXp / xpPerLevel) + 1;
+  const nextLevelXp = level * xpPerLevel;
+  const xpToNextLevel = Math.max(0, nextLevelXp - totalXp);
+  return { level, xpToNextLevel };
+}
+
+function awardXp(
+  state: AppState,
+  type: XpEventType,
+  amount: number,
+  meta?: { projectId?: string; entryId?: string }
+): AppState {
+  if (amount <= 0) return state;
+  const totalXp = state.xp.totalXp + amount;
+  const { level, xpToNextLevel } = calculateLevelFromXp(totalXp);
+  const entry: XpHistoryEntry = {
+    id: `xp-${Date.now()}-${state.xp.history.length}`,
+    type,
+    amount,
+    createdAt: new Date().toISOString(),
+    meta,
+  };
+
+  return {
+    ...state,
+    xp: {
+      totalXp,
+      level,
+      xpToNextLevel,
+      history: [...state.xp.history, entry].slice(-50),
+    },
+  };
 }
 
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
@@ -113,15 +186,26 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     matches,
     updateProfile: (profile) => {
       const profileCompleteness = calculateProfileCompleteness(profile);
-      setState((prev) => ({
-        ...prev,
-        profile,
-        profileCompleteness,
-        gamification: {
-          ...prev.gamification,
-          profileCompleted: profileCompleteness >= 60,
-        },
-      }));
+      setState((prev) => {
+        let next: AppState = {
+          ...prev,
+          profile,
+          profileCompleteness,
+          gamification: {
+            ...prev.gamification,
+            profileCompleted: profileCompleteness >= 60,
+          },
+        };
+
+        if (
+          !prev.gamification.profileCompleted &&
+          profileCompleteness >= 60
+        ) {
+          next = awardXp(next, "onboarding_complete", 100);
+        }
+
+        return next;
+      });
     },
     toggleSaveProject: (projectId) => {
       setState((prev) => {
@@ -129,15 +213,22 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         const nextSaved = isSaved
           ? prev.savedProjectIds.filter((id) => id !== projectId)
           : [...prev.savedProjectIds, projectId];
-        return {
+        let next: AppState = {
           ...prev,
           savedProjectIds: nextSaved,
           gamification: {
             ...prev.gamification,
             firstSave:
-              prev.gamification.firstSave || (!isSaved && nextSaved.length >= 1),
+              prev.gamification.firstSave ||
+              (!isSaved && nextSaved.length >= 1),
           },
         };
+
+        if (!isSaved) {
+          next = awardXp(next, "save_project", 25, { projectId });
+        }
+
+        return next;
       });
     },
     markApplied: (projectId) => {
@@ -168,7 +259,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
               },
             ];
 
-        return {
+        let next: AppState = {
           ...prev,
           appliedProjectIds,
           portfolio: newEntries,
@@ -179,6 +270,12 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
               (!alreadyApplied && appliedProjectIds.length >= 1),
           },
         };
+
+        if (!alreadyApplied) {
+          next = awardXp(next, "apply_project", 75, { projectId });
+        }
+
+        return next;
       });
     },
     upsertPortfolioEntry: (entry) => {
@@ -195,13 +292,18 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     },
     completePortfolioEntry: (entryId) => {
       setState((prev) => {
+        const wasCompleted = prev.portfolio.some(
+          (entry) => entry.id === entryId && entry.status === "completed"
+        );
         const portfolio = prev.portfolio.map((entry) =>
-          entry.id === entryId ? { ...entry, status: "completed" as PortfolioEntryStatus } : entry
+          entry.id === entryId
+            ? { ...entry, status: "completed" as PortfolioEntryStatus }
+            : entry
         );
         const hasCompleted = portfolio.some(
           (entry) => entry.status === "completed"
         );
-        return {
+        let next: AppState = {
           ...prev,
           portfolio,
           gamification: {
@@ -210,6 +312,16 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
               prev.gamification.firstPortfolioCompleted || hasCompleted,
           },
         };
+
+        if (!wasCompleted && hasCompleted) {
+          const changedEntry = portfolio.find((entry) => entry.id === entryId);
+          next = awardXp(next, "complete_portfolio_entry", 150, {
+            projectId: changedEntry?.projectId,
+            entryId,
+          });
+        }
+
+        return next;
       });
     },
   };
