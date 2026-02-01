@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image"; // Keep this if you have the logo
+import Image from "next/image"; 
 import { usePathname } from "next/navigation";
 import { ReactNode } from "react";
 
@@ -26,7 +26,6 @@ export function Badge({ children, type = "neutral" }: { children: ReactNode, typ
 export function TopNav() {
   const pathname = usePathname();
   
-  // UPDATED LINKS
   const navLinks = [
     { href: "/student", label: "Student Demo" },
     { href: "/employer", label: "Employer Demo" },
@@ -37,10 +36,16 @@ export function TopNav() {
       <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2 group">
-            {/* Logo Placeholder - Matches your previous setup */}
-            <div className="relative h-8 w-8 overflow-hidden rounded-lg bg-slate-900 flex items-center justify-center text-white font-bold text-xs shadow-sm group-hover:bg-emerald-600 transition-colors">
-               {/* Use <Image /> here if you have logo.png, otherwise Text */}
-               RC
+            
+            {/* Logo Image Section - Updated */}
+            <div className="relative h-8 w-8 overflow-hidden rounded-lg shadow-sm group-hover:opacity-80 transition-opacity">
+               <Image
+                src="/logo.png"
+                alt="Riipen Compass Logo"
+                width={32}
+                height={32}
+                className="object-cover h-full w-full"
+               />
             </div>
             
             <div className="flex flex-col">
