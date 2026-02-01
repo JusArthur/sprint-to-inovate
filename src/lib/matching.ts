@@ -3,11 +3,11 @@ import type { Project } from "@/data/projects";
 export type StudentProfile = {
   name: string;
   skills: string[];
-  availability: string; // e.g. "20 hours"
+  availability: string; // e.g. "20"
 };
 
-// Buckets for the Employer AI
-export type FitBucket = "Meets Baseline" | "Partial Fit" | "Not Aligned";
+// 1. UPDATED BUCKET NAMES (Softer Language)
+export type FitBucket = "Meets Baseline" | "Partial Fit" | "Not a Match";
 
 export type ApplicationSummary = {
   bucket: FitBucket;
@@ -19,19 +19,16 @@ export function analyzeApplicant(
   project: Project,
   student: StudentProfile
 ): ApplicationSummary {
-  // 1. Analyze Skills
-  const requiredSkills = project.tags; // Assuming tags are requirements for this demo
+  const requiredSkills = project.tags; 
   const matchedSkills = requiredSkills.filter((s) => student.skills.includes(s));
   const missingSkills = requiredSkills.filter((s) => !student.skills.includes(s));
   const matchRatio = matchedSkills.length / Math.max(requiredSkills.length, 1);
 
-  // 2. Analyze Availability (Simple mock logic)
-  // Assuming project.hoursTotal / project.durationWeeks approx = weekly hours
   const weeklyHours = Math.round(project.hoursTotal / project.durationWeeks);
   const studentHours = parseInt(student.availability) || 0;
   const isTimeCompatible = studentHours >= weeklyHours;
 
-  let bucket: FitBucket = "Not Aligned";
+  let bucket: FitBucket = "Not a Match";
   let summaryText = "";
 
   if (matchRatio >= 0.75 && isTimeCompatible) {
@@ -43,13 +40,9 @@ export function analyzeApplicant(
       ? `Has core availability but missing specific tech: ${missingSkills.slice(0,2).join(", ")}.`
       : "Good skill match, but availability may be tight.";
   } else {
-    bucket = "Not Aligned";
+    bucket = "Not a Match"; // Updated from "Not Aligned"
     summaryText = "Skills and availability do not currently meet project baseline.";
   }
 
-  return {
-    bucket,
-    summaryText,
-    missingSkills
-  };
+  return { bucket, summaryText, missingSkills };
 }
