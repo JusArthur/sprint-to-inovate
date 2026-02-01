@@ -1,51 +1,46 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Calm, Neutral Palette (Slate/Zinc) */
+  --background: #f8fafc; /* Slate-50 */
+  --foreground: #0f172a; /* Slate-900 */
+  
+  --card-bg: #ffffff;
+  --card-border: #e2e8f0; /* Slate-200 */
+  
+  --primary: #475569; /* Slate-600 */
+  --primary-hover: #334155; /* Slate-700 */
+  
+  --accent-success: #10b981; /* Emerald-500 */
+  --accent-warning: #f59e0b; /* Amber-500 */
+  --accent-neutral: #94a3b8; /* Slate-400 */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-* {
-  scroll-behavior: smooth;
+  --color-card-bg: var(--card-bg);
+  --color-card-border: var(--card-border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom scrollbar for webkit browsers */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+/* Minimalist Utilities */
+.btn-primary {
+  @apply bg-primary text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-primary-hover transition-colors shadow-sm;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+.btn-ghost {
+  @apply text-slate-500 px-4 py-2 rounded-md text-sm font-medium hover:bg-slate-100 hover:text-slate-900 transition-colors;
 }
 
-::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.3);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.5);
+.card-clean {
+  @apply bg-card-bg border border-card-border rounded-lg shadow-sm p-5;
 }

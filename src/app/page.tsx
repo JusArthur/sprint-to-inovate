@@ -1,93 +1,114 @@
 "use client";
 
-import Link from "next/link";
-import { Card, BadgePill, ProgressBar } from "@/components/ui";
 import { useAppState } from "@/context/AppStateContext";
+import { Card, Badge } from "@/components/ui";
 
-export default function Home() {
-  const {
-    state: { profileCompleteness, savedProjectIds, appliedProjectIds, portfolio },
-  } = useAppState();
-
-  const hasStarted = profileCompleteness > 0;
+export default function StudentExplorePage() {
+  const { state, curatedProjects, applyToProject, hideProject } = useAppState();
 
   return (
-    <div className="space-y-8">
-      <section className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
-        <div className="space-y-6">
-          <BadgePill tone="info">Student prototype · Work-integrated learning</BadgePill>
-          <h1 className="text-balance text-3xl font-semibold tracking-tight text-zinc-50 sm:text-4xl lg:text-5xl">
-            Your compass for{" "}
-            <span className="bg-gradient-to-r from-sky-400 via-indigo-400 to-violet-400 bg-clip-text text-transparent">
-              real-world projects
-            </span>
-            .
-          </h1>
-          <p className="max-w-2xl text-balance text-sm leading-relaxed text-zinc-300 sm:text-base">
-            Riipen Compass helps you discover projects that match your skills, interests, and
-            availability—while quietly tracking your progress, portfolio, and career readiness
-            behind the scenes.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/onboarding"
-              className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-sky-500 via-indigo-500 to-violet-500 px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-sky-500/25 transition hover:brightness-110"
-            >
-              {hasStarted ? "Update your profile" : "Start your profile"}
-            </Link>
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center justify-center rounded-full border border-zinc-700/80 bg-zinc-900/40 px-4 py-2.5 text-sm font-medium text-zinc-100 shadow-sm transition hover:border-zinc-500 hover:bg-zinc-900"
-            >
-              View matches
-            </Link>
-          </div>
-          <div className="mt-4 max-w-md space-y-2 rounded-2xl border border-sky-500/20 bg-sky-950/30 p-4">
-            <div className="flex items-center justify-between text-xs font-medium text-sky-100">
-              <span>Profile completeness</span>
-              <span>{profileCompleteness}%</span>
-            </div>
-            <ProgressBar value={profileCompleteness} />
-            <p className="mt-1 text-[11px] text-sky-100/80">
-              The more context you share, the smarter your project recommendations and portfolio
-              suggestions become.
-            </p>
-          </div>
-        </div>
-        <Card className="relative overflow-hidden border-sky-900/40 bg-gradient-to-b from-slate-900/60 to-slate-950/90">
-          <div className="absolute inset-x-10 -top-24 h-48 rounded-full bg-sky-500/10 blur-3xl" />
-          <div className="relative space-y-4 p-5 sm:p-6">
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-sky-300">
-              Snapshot
-            </p>
-            <h2 className="text-sm font-semibold text-zinc-50">
-              Where you are on your WIL journey
-            </h2>
-            <div className="grid gap-3 text-xs text-zinc-200 sm:grid-cols-3">
-              <div className="rounded-xl border border-zinc-700/60 bg-zinc-900/60 p-3">
-                <p className="text-[11px] text-zinc-400">Saved projects</p>
-                <p className="mt-1 text-lg font-semibold">{savedProjectIds.length}</p>
-              </div>
-              <div className="rounded-xl border border-zinc-700/60 bg-zinc-900/60 p-3">
-                <p className="text-[11px] text-zinc-400">Applications</p>
-                <p className="mt-1 text-lg font-semibold">{appliedProjectIds.length}</p>
-              </div>
-              <div className="rounded-xl border border-zinc-700/60 bg-zinc-900/60 p-3">
-                <p className="text-[11px] text-zinc-400">Portfolio entries</p>
-                <p className="mt-1 text-lg font-semibold">{portfolio.length}</p>
-              </div>
-            </div>
-            <div className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-900/10 p-3 text-[11px] text-emerald-100">
-              <p className="font-medium">Suggested next step</p>
-              <p className="mt-1">
-                {hasStarted
-                  ? "Head to your Dashboard to see updated matches based on your profile."
-                  : "Complete the 2–3 step onboarding to unlock tailored project matches."}
-              </p>
-            </div>
-          </div>
-        </Card>
+    <div className="max-w-4xl mx-auto space-y-8">
+      
+      {/* 1. Header: Calm clarity */}
+      <section className="space-y-2">
+        <h1 className="text-2xl font-semibold text-slate-900">
+          Project Recommendations
+        </h1>
+        <p className="text-slate-500 text-sm max-w-xl">
+          Based on your skills (React, TS) and 20hr availability. 
+          We've curated these matches to respect your time.
+        </p>
       </section>
+
+      {/* 2. Curated Grid */}
+      <section className="grid md:grid-cols-2 gap-4">
+        {curatedProjects.length > 0 ? (
+          curatedProjects.map((project) => (
+            <Card key={project.id} className="flex flex-col justify-between h-full hover:border-slate-300 transition-colors">
+              <div className="space-y-4">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <h3 className="font-medium text-slate-900">{project.title}</h3>
+                    <p className="text-xs text-slate-500 mt-1">{project.programName}</p>
+                  </div>
+                  {/* Scope / Time Commitment - Upfront Clarity */}
+                  <Badge type="neutral">{Math.round(project.hoursTotal / project.durationWeeks)} hrs/wk</Badge>
+                </div>
+
+                <p className="text-sm text-slate-600 line-clamp-2">
+                  {project.description}
+                </p>
+
+                <div className="flex flex-wrap gap-2">
+                  {project.tags.slice(0, 3).map((tag) => (
+                    <span key={tag} className="text-xs text-slate-500 bg-slate-50 px-2 py-1 rounded">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-6 flex gap-3 pt-4 border-t border-slate-100">
+                <button
+                  onClick={() => applyToProject(project.id)}
+                  className="flex-1 btn-primary"
+                >
+                  Quick Apply
+                </button>
+                <button
+                  onClick={() => hideProject(project.id)}
+                  className="px-3 py-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded text-sm transition-colors"
+                  title="Not relevant to me"
+                >
+                  Skip
+                </button>
+              </div>
+            </Card>
+          ))
+        ) : (
+          <div className="col-span-2 text-center py-12 text-slate-400 bg-slate-50 rounded-lg border border-dashed border-slate-200">
+            No more recommendations right now. Check back later.
+          </div>
+        )}
+      </section>
+
+      {/* 3. Feedback Loop: Active Applications Status */}
+      {state.applications.length > 0 && (
+        <section className="pt-8 border-t border-slate-200">
+          <h2 className="text-lg font-medium text-slate-900 mb-4">Application Status</h2>
+          <div className="space-y-3">
+            {state.applications.map((app) => (
+              <div key={app.projectId} className="flex items-center justify-between p-4 bg-white border border-slate-200 rounded-lg shadow-sm">
+                <div>
+                  <div className="font-medium text-slate-900">{app.projectTitle}</div>
+                  <div className="text-xs text-slate-400 mt-0.5">Applied at {app.submittedAt}</div>
+                </div>
+                
+                <div className="text-right">
+                  {app.status === 'pending' && (
+                    <span className="inline-flex items-center gap-2 text-sm text-slate-500">
+                      <span className="w-2 h-2 bg-slate-300 rounded-full animate-pulse"/>
+                      Reviewing
+                    </span>
+                  )}
+                  {app.status === 'accepted' && (
+                    <div className="space-y-1">
+                      <Badge type="success">Accepted</Badge>
+                      <div className="text-xs text-emerald-700">{app.feedback}</div>
+                    </div>
+                  )}
+                  {(app.status === 'declined' || app.status === 'not_aligned') && (
+                    <div className="space-y-1">
+                      <Badge type="neutral">Not Aligned</Badge>
+                      <div className="text-xs text-slate-500 max-w-xs text-right">{app.feedback}</div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
